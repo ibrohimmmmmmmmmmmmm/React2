@@ -1,45 +1,24 @@
-import { create } from "zustand";
-import { API_URL } from "../config/config";
 import axios from "axios";
+import { create } from "zustand";
+const Api = "https://to-dos-api.softclub.tj/api/to-dos" ;
+export const useData = create((set,get)=>({
+  data:[],
+  getData: async ()=> {
+    try {
+      const {data} = await axios.get(Api)
+      set(()=>({data:data.data}))
+    } catch (error) {
+      console.error(error);
+    }
+  },
 
-export const useBear = create((set) => ({
-    data: [],
-    getUsers: async () => {
-    try {
-      const { data } = await axios.get(API_URL)
-      set({ data: data})
-    } catch (error) {
-      console.error(error)
-    }
-  },
-  deleteUser: async (id: number) => {
-    try {
-       await axios.delete(`${API_URL}/${id}`);
-       const { getUsers } : any = useBear.getState(); 
-       getUsers();
-    } catch (error) {
-        console.error(error);   
-    }
-  },
-  addUser: async (user: any) => {
-    try {
-        await axios.post(API_URL, user);
-        const { getUsers } : any = useBear.getState(); 
-        getUsers();
-    } catch (error) {
+    editData: async (user) => {
+      try {
+        await axios.put(Api,user)
+        get().getData()
+      } catch (error) {
         console.error(error);
-        
+      }
     }
-  },
-  editUSer: async(id: any , updatedUser: any) => {
-    try {
-        await axios.put(`${API_URL}/${id}`, updatedUser)
-         const { getUsers } : any = useBear.getState(); 
-        getUsers();
-    } catch (error) {
-        console.error(error);  
-    }
-  }
-  
 
 }))
